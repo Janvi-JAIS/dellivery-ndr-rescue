@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dellivery Delivery Support</title>
+  <style>
+    :root { --wa-green: #075e54; --wa-light: #dcf8c6; --wa-bg: #ece5dd; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: #0e1f2b; }
+    .wrap { max-width: 480px; margin: 0 auto; height: 100%; display: flex; flex-direction: column; background: var(--wa-bg); box-shadow: 0 0 40px rgba(0, 0, 0, 0.4); }
+    .head { background: var(--wa-green); color: #fff; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; background: #25d366; display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #063d2d; }
+    .head .name { font-weight: 700; font-size: 15px; }
+    .head .status { font-size: 11.5px; color: #c8e6dc; margin-top: 1px; }
+    .msgs { flex: 1; overflow-y: auto; padding: 14px 10px; display: flex; flex-direction: column; gap: 6px; background-image: radial-gradient(rgba(0,0,0,0.035) 1px, transparent 1px); background-size: 18px 18px; }
+    .bubble { max-width: 82%; padding: 8px 10px 6px; border-radius: 9px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; box-shadow: 0 1px 1px rgba(0,0,0,0.12); position: relative; }
+    .bubble.in { align-self: flex-start; background: #fff; border-top-left-radius: 2px; }
+    .bubble.out { align-self: flex-end; background: var(--wa-light); border-top-right-radius: 2px; }
+    .bubble .time { display: block; text-align: right; font-size: 10.5px; color: #667; margin-top: 2px; }
+    .bubble.sys { align-self: center; background: #fff6d8; color: #6b5500; font-size: 11.5px; border-radius: 999px; padding: 4px 10px; box-shadow: none; }
+    .typing { align-self: flex-start; color: #667; font-size: 12px; padding: 4px 8px; font-style: italic; }
+    .composer { display: flex; gap: 6px; padding: 8px; background: #f0f0f0; }
+    .composer input { flex: 1; border: 0; border-radius: 22px; padding: 11px 14px; font-size: 14px; outline: none; box-shadow: inset 0 1px 2px rgba(0,0,0,0.1); }
+    .composer button { border: 0; border-radius: 50%; width: 44px; height: 44px; background: #25d366; color: #fff; font-size: 17px; cursor: pointer; }
+    .composer button:disabled { opacity: 0.5; }
+    .closed { text-align: center; font-size: 12px; color: #667; padding: 8px; background: #f0f0f0; }
+    .err { padding: 30px 20px; text-align: center; color: #444; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <div class="avatar">D</div>
+      <div>
+        <div class="name" id="chat-name">Dellivery Delivery Support</div>
+        <div class="status" id="chat-status">online · replies in English, हिंदी, Hinglish, தமிழ்</div>
+      </div>
+    </div>
+    <div class="msgs" id="msgs"><div class="typing">Loading…</div></div>
+    <div class="composer" id="composer">
+      <input id="input" type="text" placeholder="Type a message" autocomplete="off" />
+      <button id="send" aria-label="Send">➤</button>
+    </div>
+  </div>
+  <script src="/chat.js"></script>
+</body>
+</html>

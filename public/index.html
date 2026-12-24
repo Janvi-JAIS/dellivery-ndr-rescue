@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dellivery NDR Rescue — Ops Console</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">D</div>
+      <div>
+        <h1>Dellivery NDR Rescue</h1>
+        <p class="sub">Ops console · chat agent for failed COD deliveries</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="live-dot" class="live"><span class="dot"></span> live</span>
+      <button id="refresh-btn" class="btn ghost">Refresh</button>
+    </div>
+  </header>
+
+  <section class="metrics" id="metrics">
+    <div class="metric"><span class="label">Contacted</span><span class="value" id="m-contacted">–</span><span class="hint" id="m-replied">–</span></div>
+    <div class="metric highlight"><span class="label">Rescued</span><span class="value" id="m-rescued">–</span><span class="hint" id="m-rescued-pct">–</span></div>
+    <div class="metric"><span class="label">Resolved</span><span class="value" id="m-resolved">–</span><span class="hint" id="m-resolved-pct">–</span></div>
+    <div class="metric"><span class="label">Pending</span><span class="value" id="m-pending">–</span><span class="hint" id="m-escalated">–</span></div>
+    <div class="metric"><span class="label">Time to resolve</span><span class="value" id="m-ttr">–</span><span class="hint" id="m-ttr-avg">–</span></div>
+    <div class="metric"><span class="label">Cost / rescued</span><span class="value" id="m-cost">–</span><span class="hint" id="m-saved">–</span></div>
+  </section>
+
+  <section class="filters">
+    <select id="f-status" aria-label="Status filter">
+      <option value="all">All conversations</option>
+      <option value="open">Open</option>
+      <option value="resolved">Resolved</option>
+      <option value="escalated">Escalated</option>
+      <option value="opted_out">Opted out</option>
+      <option value="human">Human takeover</option>
+    </select>
+    <select id="f-reason" aria-label="Reason filter">
+      <option value="">All reasons</option>
+      <option value="CUSTOMER_NOT_REACHABLE">Customer not reachable</option>
+      <option value="ADDRESS_ISSUE">Address issue</option>
+      <option value="FUTURE_DELIVERY_REQUESTED">Future delivery requested</option>
+      <option value="CUSTOMER_REFUSED">Customer refused</option>
+      <option value="COD_NOT_READY">COD not ready</option>
+    </select>
+    <select id="f-language" aria-label="Language filter">
+      <option value="">All languages</option>
+      <option value="en">English</option>
+      <option value="hinglish">Hinglish</option>
+      <option value="hi">Hindi</option>
+      <option value="ta">Tamil</option>
+    </select>
+    <select id="f-brand" aria-label="Brand filter">
+      <option value="">All brands</option>
+    </select>
+    <input id="f-q" type="search" placeholder="Search AWB, brand, conversation id" />
+    <button id="f-clear" class="btn ghost">Clear</button>
+  </section>
+
+  <main class="layout">
+    <aside class="list-pane">
+      <div class="list-head"><span id="list-count">0 conversations</span><span class="muted">newest first</span></div>
+      <div id="conv-list" class="conv-list"><div class="empty">Loading…</div></div>
+    </aside>
+
+    <section class="detail-pane" id="detail-pane">
+      <div id="detail-empty" class="empty big">Select a conversation to see the chat, TMS write-backs and the shipment timeline.</div>
+      <div id="detail-content" class="hidden">
+        <div class="detail-head">
+          <div>
+            <h2 id="d-title">–</h2>
+            <div class="chips" id="d-chips"></div>
+          </div>
+          <div class="actions">
+            <button id="takeover-btn" class="btn primary">Take over</button>
+            <button id="reminder-btn" class="btn">Send reminder</button>
+            <button id="retry-btn" class="btn">Retry write-back</button>
+            <a id="chat-link" class="btn ghost" target="_blank" rel="noopener">Open customer chat ↗</a>
+          </div>
+        </div>
+        <div id="d-ndr" class="ndr-info"></div>
+        <div class="tabs">
+          <button class="tab active" data-tab="chat">Conversation</button>
+          <button class="tab" data-tab="timeline">Shipment timeline</button>
+          <button class="tab" data-tab="writebacks">TMS write-backs</button>
+        </div>
+
+        <div id="tab-chat" class="tab-panel active">
+          <div id="messages" class="messages"></div>
+          <div class="composer">
+            <input id="reply-input" type="text" placeholder="Reply as ops (takes over the chat)…" />
+            <button id="reply-btn" class="btn primary">Send</button>
+          </div>
+        </div>
+        <div id="tab-timeline" class="tab-panel">
+          <ol id="timeline" class="timeline"></ol>
+        </div>
+        <div id="tab-writebacks" class="tab-panel">
+          <div id="writebacks" class="writebacks"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Eval hooks: <code>POST /api/eval/conversations</code> · <code>POST /api/eval/conversations/{id}/messages</code></span>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "dellivery-ndr-rescue",
+  "version": "1.0.0",
+  "description": "AI chat agent that rescues failed COD deliveries (NDR) for Dellivery: TMS integration, multilingual WhatsApp-style chat, idempotent write-backs, ops console.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev --port 8787 --local",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "eval": "node scripts/eval.mjs",
+    "deploy:preview": "echo 'Deploy with the Freebuff Sites tool (see docs/runbook.md)'"
+  },
+  "keywords": [
+    "ndr",
+    "logistics",
+    "whatsapp",
+    "cloudflare-workers",
+    "d1"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

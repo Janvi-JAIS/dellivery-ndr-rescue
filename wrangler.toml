@@ -1,0 +1,23 @@
+name = "dellivery-ndr-rescue"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/chat/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dellivery-ndr-rescue"
+database_id = "local-dev"
+
+[vars]
+EVAL_ENABLED = "true"
+AUTO_CONTACT = "false"
+EVAL_REMINDER_MS = "5000"
+EVAL_ESCALATE_MS = "5000"
+
+[triggers]
+crons = ["* * * * *"]
