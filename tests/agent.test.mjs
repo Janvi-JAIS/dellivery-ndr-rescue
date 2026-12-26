@@ -191,6 +191,7 @@ test('reattempt flow: asks confirm, writes once, idempotent on duplicate yes', a
   let r = await runTurn(conv, 'Main ghar pe nahi tha, parso subah theek hai', deps);
   assert.equal(r.action, 'ask_confirm');
   assert.match(r.replies[0], /26 Dec/);
+  assert.match(r.replies[0], /\(10am-1pm\)/);
   assert.equal(conv.state, 'awaiting_confirm');
   r = await runTurn(conv, 'Haan sahi hai', deps);
   assert.equal(r.action, 'reattempt');
@@ -227,10 +228,13 @@ test('address flow: rejects bad pincode, accepts correction, writes address', as
   assert.ok(tl.some((e) => e.type === 'pincode_rejected' && /41102/.test(e.detail)));
   r = await runTurn(conv, 'Sorry, 411021 hai', deps);
   assert.equal(r.action, 'ask_confirm');
+  assert.match(r.replies[0], /naya address/);
   assert.equal(checks[0], '411021');
   assert.equal(conv.state, 'awaiting_confirm');
   r = await runTurn(conv, 'Haan sahi hai', deps);
   assert.equal(r.action, 'address_update');
+  assert.match(r.replies[0], /address update kar diya/);
+  assert.ok(!/wapas bhej diya/.test(r.replies[0]), 'address confirmation must not use the RTO text');
   assert.equal(writes.length, 1);
   assert.deepEqual(writes[0].payload, {
     line1: 'Flat 302, Shanti Apartments, Sector 21',

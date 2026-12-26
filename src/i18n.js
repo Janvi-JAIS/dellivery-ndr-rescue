@@ -36,6 +36,10 @@ export function slotWord(lang, slot) {
   return pick(lang, SLOT_WORDS)[slot] || slot;
 }
 
+export function slotTime(lang, slot) {
+  return pick(lang, SLOT_TIME)[slot] || '';
+}
+
 export function dateLabel(iso, lang) {
   const [y, m, d] = String(iso).split('-').map(Number);
   const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
@@ -168,9 +172,15 @@ const ASK_CONFIRM = {
   },
 };
 
+// The address write-back op is called 'address_update' in the agent, but its
+// prompt and confirmation texts are keyed as 'address'.
+function confirmKey(op) {
+  return op === 'address_update' ? 'address' : op;
+}
+
 export function askConfirm(lang, op, data) {
   const t = pick(lang, ASK_CONFIRM);
-  const fn = t[op] || t.rto;
+  const fn = t[confirmKey(op)] || t.rto;
   return fn(data || {});
 }
 
@@ -204,7 +214,7 @@ const CONFIRMED = {
 
 export function confirmedMessage(lang, op, data) {
   const t = pick(lang, CONFIRMED);
-  const fn = t[op] || t.rto;
+  const fn = t[confirmKey(op)] || t.rto;
   return fn(data || {});
 }
 

@@ -229,6 +229,7 @@ async function runSample(sample, client, key) {
     if ((detail.writebacks || []).some((w) => w.status === 'pending')) {
       await postJson(`${BASE}/api/conversations/${encodeURIComponent(convId)}/retry-writeback`, {});
       const again = await getJson(`${BASE}/api/conversations/${encodeURIComponent(convId)}`);
+      obs.conversation = again.conversation || obs.conversation;
       obs.writebacks = again.writebacks || [];
       obs.timeline = again.timeline || [];
     }

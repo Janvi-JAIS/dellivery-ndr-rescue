@@ -1,7 +1,8 @@
 // Dellivery NDR rescue Worker: API, eval hooks, ops console backend, chat backend,
 // TMS webhook + polling, reminders, and idempotent TMS write-backs.
 
-import { DEFAULT_CONFIG, defaultConfig, runTurn, startMessage } from './agent.js';
+import { DEFAULT_CONFIG, defaultConfig, reattemptData, runTurn, startMessage } from './agent.js';
+import { confirmedMessage } from './i18n.js';
 import {
   addMessage,
   addTimeline,
@@ -169,6 +170,68 @@ async function performWrite(env, conv, op, payload) {
     });
     safeLog('tms_write_fail', { awb: conv.awb, op, idem_key: key, code, permanent });
     return { ok: false, permanent, error: code, idempotency_key: key };
+  }
+}
+
+// Finalize a conversation when a pending write-back succeeds on a later retry:
+// mark it resolved and send the customer the confirmation message.
+async function finalizeRecoveredWrite(env, conv, op, payload, res) {
+  const p = conv.pending || {};
+  if (p.op !== op) return null; // pending belongs to another step; leave state alone
+  let data = {};
+  if (op === 'reattempt') data = reattemptData(payload.date, payload.slot, conv.language);
+  else if (op === 'address_update') data = { line1: payload.line1, landmark: payload.landmark, pincode: payload.pincode };
+  else if (op === 'prepaid') data = { link: (res.response && res.response.payment_link) || '' };
+  const now = Date.now();
+  conv.pending = {};
+  conv.state = 'resolved';
+  conv.status = 'resolved';
+  conv.outcome = op;
+  conv.last_action = op;
+  conv.resolved_at = now;
+  conv.reminder_due_at = null;
+  const text = confirmedMessage(conv.language, op, data);
+  await addMessage(env, conv.id, 'agent', text, conv.language, now);
+  await addTimeline(env, conv, 'writeback_recovered', `Pending ${op} write-back completed on retry; customer notified`, {
+    idem_key: res.idempotency_key,
+  });
+  await saveConv(env, conv);
+  return { ok: true, recovered: true, message: text };
+}
+
+// Retry every pending TMS write for one conversation with its original key.
+async function retryPendingWrites(env, conv) {
+  const rows = await env.DB.prepare("SELECT * FROM tms_ops WHERE conversation_id = ? AND status = 'pending' ORDER BY created_at ASC")
+    .bind(conv.id)
+    .all();
+  const results = [];
+  for (const r of rows.results || []) {
+    const payload = safeParse(r.request_json, {});
+    const res = await performWrite(env, conv, r.op, payload);
+    let recovered = false;
+    if (res.ok) {
+      const fin = await finalizeRecoveredWrite(env, conv, r.op, payload, res);
+      recovered = !!(fin && fin.recovered);
+    }
+    results.push({ op: r.op, idem_key: r.idem_key, ok: res.ok, recovered });
+  }
+  return results;
+}
+
+// Cron safety net: retry pending writes that are at least 20s old (attempt cap avoids an endless loop on permanent errors).
+async function retryStalePendingWrites(env) {
+  const cutoff = Date.now() - 20000;
+  const rows = await env.DB.prepare(
+    "SELECT conversation_id FROM tms_ops WHERE status = 'pending' AND attempts < 12 AND updated_at <= ? ORDER BY updated_at ASC LIMIT 20"
+  )
+    .bind(cutoff)
+    .all();
+  const seen = new Set();
+  for (const r of rows.results || []) {
+    if (seen.has(r.conversation_id)) continue;
+    seen.add(r.conversation_id);
+    const conv = await getConv(env, r.conversation_id);
+    if (conv) await retryPendingWrites(env, conv);
   }
 }
 
@@ -728,15 +791,7 @@ async function route(request, env) {
     if (retry && method === 'POST') {
       const conv = await getConv(env, decodeURIComponent(retry[1]));
       if (!conv) return errJson(404, 'NOT_FOUND', 'Conversation not found');
-      const rows = await env.DB.prepare("SELECT * FROM tms_ops WHERE conversation_id = ? AND status = 'pending' ORDER BY created_at ASC")
-        .bind(conv.id)
-        .all();
-      const results = [];
-      for (const r of rows.results || []) {
-        const payload = safeParse(r.request_json, {});
-        const res = await performWrite(env, conv, r.op, payload);
-        results.push({ op: r.op, idem_key: r.idem_key, ok: res.ok });
-      }
+      const results = await retryPendingWrites(env, conv);
       return json({ ok: true, results });
     }
 
@@ -792,6 +847,7 @@ export default {
     try {
       await initDb(env);
       await processDueReminders(env);
+      await retryStalePendingWrites(env);
     } catch (err) {
       safeLog('scheduled_error', { message: err && err.message ? err.message : String(err) });
     }

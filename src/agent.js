@@ -11,6 +11,7 @@ import {
   miscMessage,
   redirectMessage,
   reminderMessage,
+  slotTime,
   slotWord,
   startMessage,
 } from './i18n.js';
@@ -76,7 +77,7 @@ export function computeReattemptDate(dayOffset, nowMs = Date.now()) {
 }
 
 export function reattemptData(iso, slot, lang) {
-  return { dateLabel: dateLabel(iso, lang), slot: slotWord(lang, slot), time: '' };
+  return { dateLabel: dateLabel(iso, lang), slot: slotWord(lang, slot), time: slotTime(lang, slot) };
 }
 
 // ------------------------- Parsers -------------------------

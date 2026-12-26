@@ -34,7 +34,7 @@ Runs the due-reminder job now (same job as the cron).
 - `POST /api/conversations/{id}/takeover` body `{"on": true|false}` — pause/resume the agent.
 - `POST /api/conversations/{id}/reply` body `{"text": "..."}` — ops reply (auto-takes over).
 - `POST /api/conversations/{id}/reminder` — send the reminder / escalate if already sent.
-- `POST /api/conversations/{id}/retry-writeback` — retry pending `tms_ops` rows with their original Idempotency-Key.
+- `POST /api/conversations/{id}/retry-writeback` — retry pending `tms_ops` rows with their original Idempotency-Key. When a retried write succeeds, the conversation is marked resolved and the customer gets the confirmation message. The cron job runs the same retry for pending rows older than 20 seconds (up to 12 attempts).
 - `GET /api/metrics` — contacted, replied, resolved, rescued, rescued %, time to resolve, cost per rescued, breakdowns.
 - `GET /api/timeline/{awb}` — per-shipment timeline across conversations.
 - `GET /api/brands` — per-brand config (tone, allowed actions, languages, reminder minutes).
